@@ -3,7 +3,19 @@
 **Artisans TN** est une plateforme web Django permettant de mettre en relation les clients en Tunisie avec des artisans qualifiés (plombiers, électriciens, menuisiers, etc.), filtrables par métier, gouvernorat et délégation.
 
 ---
+## Aperçu
 
+### Page d'accueil & recherche
+![Accueil Artisans TN](screenshots/accueil.png)
+
+### Tableau de bord Artisan
+![Tableau de bord Artisan](screenshots/dashboard.png)
+
+### Panneau d'administration personnalisé
+![Panneau d'administration](screenshots/admin_panel.png)
+
+
+------
 ## Fonctionnalités principales
 
 ### Espace public (Clients & Visiteurs)
