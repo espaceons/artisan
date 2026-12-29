@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block title %}Fiche artisan - Artisans TN{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-xl-10">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4 p-md-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-3 border-bottom">
+          <div>
+            <h3 class="mb-1 fw-bold">Créer ou modifier ma fiche artisan</h3>
+            <p class="text-muted small mb-0">Renseignez vos informations professionnelles pour être visible auprès des clients.</p>
+          </div>
+          {% if form.instance.pk %}
+            <a href="{% url 'artisans:detail' form.instance.pk %}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+              <i class="bi bi-eye me-1"></i>Voir ma fiche publique
+            </a>
+          {% endif %}
+        </div>
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger rounded-3">
+              {% for error in form.non_field_errors %}
+                <div>{{ error }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="row g-3">
+            <!-- Colonne gauche : Identité & Métier -->
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="{{ form.nom_commercial.id_for_label }}" class="form-label fw-semibold">
+                  {{ form.nom_commercial.label }}
+                </label>
+                {{ form.nom_commercial }}
+                {% for error in form.nom_commercial.errors %}
+                  <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="mb-3">
+                <label for="{{ form.categorie.id_for_label }}" class="form-label fw-semibold">
+                  {{ form.categorie.label }}
+                </label>
+                {{ form.categorie }}
+                {% for error in form.categorie.errors %}
+                  <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="mb-3">
+                <label for="{{ form.annees_experience.id_for_label }}" class="form-label fw-semibold">
+                  {{ form.annees_experience.label }}
+                </label>
+                {{ form.annees_experience }}
+                {% for error in form.annees_experience.errors %}
+                  <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="mb-3">
+                <label for="{{ form.photo_profil.id_for_label }}" class="form-label fw-semibold">
+                  {{ form.photo_profil.label }}
+                </label>
+                {{ form.photo_profil }}
+                {% if form.instance.photo_profil %}
+                  <div class="d-flex align-items-center gap-2 mt-2">
+                    <img src="{{ form.instance.photo_profil.url }}" alt="{{ form.instance.nom_commercial }}"
+                         class="rounded-circle border" width="44" height="44" style="object-fit: cover;">
+                    <span class="small text-muted">Photo actuelle conservée si aucun nouveau fichier n'est choisi.</span>
+                  </div>
+                {% endif %}
+                {% for error in form.photo_profil.errors %}
+                  <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- Colonne droite : Localisation & Contact -->
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="{{ form.gouvernorat.id_for_label }}" class="form-label fw-semibold">
+                  {{ form.gouvernorat.label }}
+                </label>
+                {{ form.gouvernorat }}
+                {% for error in form.gouvernorat.errors %}
+                  <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="mb-3">
+                <label for="{{ form.delegation.id_for_label }}" class="form-label fw-semibold">
+                  {{ form.delegation.label }}
+                </label>
+                {{ form.delegation }}
+                {% for error in form.delegation.errors %}
+                  <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="mb-3">
+                <label for="{{ form.telephone.id_for_label }}" class="form-label fw-semibold">
+                  {{ form.telephone.label }}
+                </label>
+                {{ form.telephone }}
+                {% for error in form.telephone.errors %}
+                  <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="mb-3">
+                <label for="{{ form.whatsapp.id_for_label }}" class="form-label fw-semibold">
+                  {{ form.whatsapp.label }}
+                </label>
+                {{ form.whatsapp }}
+                {% for error in form.whatsapp.errors %}
+                  <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- Pleine largeur : Description & Disponibilité -->
+            <div class="col-12">
+              <div class="mb-3">
+                <label for="{{ form.description.id_for_label }}" class="form-label fw-semibold">
+                  {{ form.description.label }}
+                </label>
+                {{ form.description }}
+                {% for error in form.description.errors %}
+                  <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="form-check form-switch mb-4">
+                {{ form.disponible }}
+                <label for="{{ form.disponible.id_for_label }}" class="form-check-label fw-semibold">
+                  {{ form.disponible.label }}
+                </label>
+                {% for error in form.disponible.errors %}
+                  <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 pt-3 border-top">
+            <button type="submit" class="btn btn-primary px-4 rounded-pill fw-semibold">
+              <i class="bi bi-check-lg me-1"></i>Enregistrer la fiche
+            </button>
+            <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary rounded-pill px-4">Annuler</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const gouvSelect = document.getElementById("id_gouvernorat");
+    const delSelect = document.getElementById("id_delegation");
+    if (!gouvSelect || !delSelect) return;
+
+    const apiUrl = "{% url 'artisans:api_delegations' %}";
+    const initialDelegationId = delSelect.value;
+
+    async function loadDelegations(gouvId, selectedId = "") {
+      if (!gouvId) {
+        delSelect.innerHTML = '<option value="">---------</option>';
+        delSelect.disabled = true;
+        return;
+      }
+
+      delSelect.disabled = true;
+      try {
+        const res = await fetch(`${apiUrl}?gouvernorat=${encodeURIComponent(gouvId)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        delSelect.innerHTML = '<option value="">---------</option>';
+        for (const d of data.delegations || []) {
+          const opt = document.createElement("option");
+          opt.value = String(d.id);
+          opt.textContent = d.nom;
+          if (String(d.id) === String(selectedId)) {
+            opt.selected = true;
+          }
+          delSelect.appendChild(opt);
+        }
+      } finally {
+        delSelect.disabled = false;
+      }
+    }
+
+    // Initialisation : ne fait le fetch que si nécessaire
+    if (!gouvSelect.value) {
+      delSelect.disabled = true;
+    } else if (delSelect.options.length <= 1) {
+      loadDelegations(gouvSelect.value, initialDelegationId);
+    }
+
+    // Recharge à chaque changement de gouvernorat
+    gouvSelect.addEventListener("change", () => {
+      loadDelegations(gouvSelect.value, "");
+    });
+  })();
+</script>
+{% endblock %}

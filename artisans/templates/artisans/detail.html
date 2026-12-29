@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% block title %}{{ artisan.nom_commercial }} — Artisans TN{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb small mb-0">
+    <li class="breadcrumb-item"><a href="{% url 'artisans:home' %}" class="text-decoration-none">Accueil</a></li>
+    <li class="breadcrumb-item">
+      <a href="{% url 'artisans:home' %}?categorie={{ artisan.categorie.slug }}" class="text-decoration-none">{{ artisan.categorie.nom }}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">{{ artisan.nom_commercial }}</li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+  <!-- Colonne principale -->
+  <div class="col-lg-8">
+    <!-- Carte d'en-tête -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+          {% if artisan.photo_profil %}
+            <img src="{{ artisan.photo_profil.url }}" alt="{{ artisan.nom_commercial }}"
+                 class="rounded-circle border border-3 border-light shadow-sm"
+                 width="96" height="96" style="object-fit: cover;">
+          {% else %}
+            <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center text-primary flex-shrink-0"
+                 style="width: 96px; height: 96px;">
+              <i class="bi bi-person-workspace fs-1"></i>
+            </div>
+          {% endif %}
+
+          <div class="flex-grow-1">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+              <h2 class="fw-bold mb-0">{{ artisan.nom_commercial }}</h2>
+              {% if artisan.est_verifie %}
+                <span class="badge bg-success rounded-pill">
+                  <i class="bi bi-patch-check-fill me-1"></i>Vérifié
+                </span>
+              {% endif %}
+              {% if artisan.disponible %}
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill">
+                  Disponible
+                </span>
+              {% else %}
+                <span class="badge bg-secondary-subtle text-secondary rounded-pill">
+                  Indisponible
+                </span>
+              {% endif %}
+            </div>
+
+            <div class="d-flex flex-wrap gap-3 text-muted small mt-2">
+              <span><i class="bi {{ artisan.categorie.icone|default:'bi-tools' }} me-1 text-primary"></i>{{ artisan.categorie.nom }}</span>
+              <span><i class="bi bi-geo-alt-fill me-1 text-danger"></i>{{ artisan.gouvernorat.nom }}{% if artisan.delegation %}, {{ artisan.delegation.nom }}{% endif %}</span>
+              <span><i class="bi bi-clock-history me-1 text-secondary"></i>{{ artisan.annees_experience }} an{{ artisan.annees_experience|pluralize }} d'expérience</span>
+            </div>
+          </div>
+        </div>
+
+        <hr class="my-4">
+
+        <h5 class="fw-bold mb-2"><i class="bi bi-file-text me-2 text-primary"></i>À propos</h5>
+        <p class="text-secondary mb-0" style="white-space: pre-line;">{{ artisan.description }}</p>
+
+        {% if user == artisan.user %}
+          <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top">
+            <a href="{% url 'artisans:register_artisan' %}" class="btn btn-warning btn-sm rounded-pill px-3 fw-semibold">
+              <i class="bi bi-pencil-square me-1"></i>Modifier ma fiche
+            </a>
+            <a href="{% url 'artisans:mes_realisations' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+              <i class="bi bi-camera-fill me-1"></i>Gérer mes photos
+            </a>
+            <a href="{% url 'artisans:dashboard' %}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+              <i class="bi bi-speedometer2 me-1"></i>Tableau de bord
+            </a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Galerie des réalisations -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0"><i class="bi bi-images me-2 text-primary"></i>Réalisations ({{ artisan.realisations.all|length }})</h5>
+          {% if user == artisan.user %}
+            <a href="{% url 'artisans:mes_realisations' %}" class="btn btn-sm btn-outline-primary rounded-pill">
+              <i class="bi bi-plus-lg me-1"></i>Ajouter / Gérer
+            </a>
+          {% endif %}
+        </div>
+
+        <div class="row g-3">
+          {% for r in artisan.realisations.all %}
+            <div class="col-6 col-md-4">
+              <div class="card h-100 border overflow-hidden">
+                <a href="{{ r.image.url }}" target="_blank" rel="noopener">
+                  <img src="{{ r.image.url }}" class="w-100" alt="{{ r.legende|default:artisan.nom_commercial }}"
+                       style="height: 170px; object-fit: cover;">
+                </a>
+                {% if r.legende %}
+                  <div class="p-2 small text-muted bg-white">{{ r.legende }}</div>
+                {% endif %}
+              </div>
+            </div>
+          {% empty %}
+            <div class="col-12">
+              <div class="text-center text-muted py-4 bg-light rounded-3 border border-dashed">
+                <i class="bi bi-image fs-2 d-block mb-1 opacity-50"></i>
+                Aucune photo de réalisation ajoutée pour le moment.
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Avis clients -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0"><i class="bi bi-chat-square-quote me-2 text-primary"></i>Avis clients ({{ artisan.reviews.all|length }})</h5>
+          <span class="badge bg-warning-subtle text-dark border border-warning-subtle fs-6 rounded-pill px-3">
+            <i class="bi bi-star-fill text-warning me-1"></i>{{ avg_note|floatformat:1|default:"-" }}/5
+          </span>
+        </div>
+
+        {% for rev in artisan.reviews.all %}
+          <div class="p-3 mb-3 rounded-3 bg-light border">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <div class="fw-semibold">
+                <i class="bi bi-person-circle text-secondary me-1"></i>{{ rev.nom_affiche }}
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-warning text-dark rounded-pill">
+                  <i class="bi bi-star-fill me-1"></i>{{ rev.note }}/5
+                </span>
+                <small class="text-muted">{{ rev.created_at|date:"d/m/Y" }}</small>
+              </div>
+            </div>
+            <p class="mb-0 text-secondary">{{ rev.commentaire }}</p>
+          </div>
+        {% empty %}
+          <p class="text-muted mb-3">Aucun avis pour le moment. Soyez le premier à donner votre avis !</p>
+        {% endfor %}
+
+        <!-- Formulaire accessible avec ou sans connexion -->
+        <div class="mt-4 pt-3 border-top">
+          <h6 class="fw-bold mb-1">Laisser un avis</h6>
+          {% if user.is_authenticated %}
+            <p class="small text-muted mb-3">Si vous avez déjà noté cet artisan, l'envoi mettra à jour votre avis.</p>
+          {% endif %}
+          <form method="post" action="{% url 'reviews:add_review' artisan.pk %}">
+            {% csrf_token %}
+            {% if not user.is_authenticated %}
+              <div class="mb-3">
+                <label for="id_nom_client" class="form-label small fw-semibold">Votre nom</label>
+                <input type="text" name="nom_client" id="id_nom_client" class="form-control"
+                       placeholder="Ex: Sami, Amira..." required>
+              </div>
+            {% endif %}
+            <div class="mb-3">
+              <label for="id_note" class="form-label small fw-semibold">Note (1 à 5)</label>
+              <select name="note" id="id_note" class="form-select" required>
+                <option value="5" selected>5 — Excellent</option>
+                <option value="4">4 — Très bien</option>
+                <option value="3">3 — Bien</option>
+                <option value="2">2 — Moyen</option>
+                <option value="1">1 — Insuffisant</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="id_commentaire" class="form-label small fw-semibold">Votre commentaire</label>
+              <textarea name="commentaire" id="id_commentaire" rows="3" class="form-control"
+                        placeholder="Décrivez votre expérience avec cet artisan..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary rounded-pill px-4">
+              <i class="bi bi-send me-1"></i>Publier mon avis
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Colonne latérale : Contact -->
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm position-sticky" style="top: 84px;">
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-3">Contacter l'artisan</h5>
+
+        <div class="d-flex align-items-center justify-content-between p-3 rounded-3 bg-light border mb-3">
+          <div>
+            <div class="small text-muted">Note moyenne</div>
+            <div class="fs-4 fw-bold">
+              <i class="bi bi-star-fill text-warning me-1"></i>{{ avg_note|floatformat:1|default:"-" }}<span class="fs-6 text-muted fw-normal">/5</span>
+            </div>
+          </div>
+          <div class="text-end">
+            <div class="small text-muted">Téléphone</div>
+            <div class="fw-bold">{{ artisan.telephone }}</div>
+          </div>
+        </div>
+
+        <div class="d-grid gap-2">
+          <a href="tel:{{ artisan.telephone|cut:' '|cut:'-'|cut:'.' }}" class="btn btn-primary rounded-pill py-2 fw-semibold">
+            <i class="bi bi-telephone-fill me-2"></i>Appeler maintenant
+          </a>
+
+          {% if artisan.whatsapp %}
+            <a href="https://wa.me/{{ artisan.whatsapp|cut:' '|cut:'+'|cut:'-'|cut:'.' }}?text=Bonjour%20{{ artisan.nom_commercial|urlencode }},%20j%27ai%20vu%20votre%20profil%20sur%20Artisans%20TN."
+               target="_blank" rel="noopener" class="btn btn-success rounded-pill py-2 fw-semibold">
+              <i class="bi bi-whatsapp me-2"></i>Contacter sur WhatsApp
+            </a>
+          {% endif %}
+
+          {% if user != artisan.user %}
+            <a href="{% url 'artisans:home' %}" class="btn btn-outline-secondary rounded-pill py-2 mt-1">
+              <i class="bi bi-arrow-left me-1"></i>Retour à la liste
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

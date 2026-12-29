@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Mon profil - Artisans TN{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          {% if user.avatar %}
+            <img src="{{ user.avatar.url }}" alt="{{ user.username }}" class="rounded-circle" width="72" height="72" style="object-fit: cover;">
+          {% endif %}
+          <div>
+            <h3 class="mb-0">{{ user.username }}</h3>
+            <span class="badge bg-secondary">{{ user.get_role_display }}</span>
+          </div>
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button type="submit" class="btn btn-primary">Enregistrer le profil</button>
+        </form>
+
+        <hr>
+        {% if user.artisan_profile %}
+          <a href="{% url 'artisans:detail' user.artisan_profile.pk %}" class="btn btn-outline-primary btn-sm">Voir ma fiche artisan</a>
+          <a href="{% url 'artisans:register_artisan' %}" class="btn btn-outline-warning btn-sm">Modifier ma fiche</a>
+          <a href="{% url 'artisans:add_realisation' %}" class="btn btn-outline-secondary btn-sm">Ajouter une photo</a>
+        {% else %}
+          <a href="{% url 'artisans:register_artisan' %}" class="btn btn-success btn-sm">Créer ma fiche artisan</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

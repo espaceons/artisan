@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — Administration{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+          <h4 class="fw-bold mb-0">{{ title }}</h4>
+          <a href="{{ back_url }}" class="btn btn-sm btn-outline-secondary rounded-pill">
+            <i class="bi bi-arrow-left me-1"></i>Retour
+          </a>
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <div class="d-flex gap-2 mt-4 pt-3 border-top">
+            <button type="submit" class="btn btn-primary rounded-pill px-4">
+              <i class="bi bi-check-lg me-1"></i>Enregistrer
+            </button>
+            <a href="{{ back_url }}" class="btn btn-outline-secondary rounded-pill px-4">Annuler</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const gouvSelect = document.getElementById("id_gouvernorat");
+    const delSelect = document.getElementById("id_delegation");
+    if (!gouvSelect || !delSelect) return;
+
+    const apiUrl = "{% url 'artisans:api_delegations' %}";
+    const initialDelegationId = delSelect.value;
+
+    async function loadDelegations(gouvId, selectedId = "") {
+      if (!gouvId) {
+        delSelect.innerHTML = '<option value="">---------</option>';
+        delSelect.disabled = true;
+        return;
+      }
+
+      delSelect.disabled = true;
+      try {
+        const res = await fetch(`${apiUrl}?gouvernorat=${encodeURIComponent(gouvId)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        delSelect.innerHTML = '<option value="">---------</option>';
+        for (const d of data.delegations || []) {
+          const opt = document.createElement("option");
+          opt.value = String(d.id);
+          opt.textContent = d.nom;
+          if (String(d.id) === String(selectedId)) {
+            opt.selected = true;
+          }
+          delSelect.appendChild(opt);
+        }
+      } finally {
+        delSelect.disabled = false;
+      }
+    }
+
+    // Ne recharge au démarrage que si un gouvernorat est choisi et que la liste est vide
+    if (gouvSelect.value && delSelect.options.length <= 1) {
+      loadDelegations(gouvSelect.value, initialDelegationId);
+    }
+
+    gouvSelect.addEventListener("change", () => {
+      loadDelegations(gouvSelect.value, "");
+    });
+  })();
+</script>
+{% endblock %}

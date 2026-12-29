@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Liste des artisans - Artisans TN{% endblock %}
+
+{% block content %}
+<div class="p-4 p-md-5 mb-4 rounded-4 bg-white border">
+  <div class="row align-items-center gy-3">
+    <div class="col-lg-8">
+      <h1 class="fw-bold mb-2">Trouvez un artisan de confiance</h1>
+      <p class="text-muted mb-0">Recherchez par métier ou gouvernorat, consultez les réalisations et contactez directement par WhatsApp.</p>
+    </div>
+    <div class="col-lg-4 text-lg-end">
+      <a href="{% url 'artisans:register_artisan' %}" class="btn btn-warning fw-semibold px-4 py-2 rounded-pill">
+        <i class="bi bi-plus-circle me-1"></i>Inscrire mon activité
+      </a>
+    </div>
+  </div>
+
+  <form method="get" class="row g-2 mt-3">
+    <div class="col-md-4">
+      <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Ex: plombier, fuite, électricité...">
+    </div>
+    <div class="col-md-3">
+      <select name="categorie" class="form-select">
+        <option value="">Toutes catégories</option>
+        {% for cat in categories %}
+          <option value="{{ cat.slug }}" {% if filters.categorie == cat.slug %}selected{% endif %}>{{ cat.nom }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="gouvernorat" class="form-select">
+        <option value="">Tous gouvernorats</option>
+        {% for g in gouvernorats %}
+          <option value="{{ g.id }}" {% if filters.gouvernorat == g.id|stringformat:"s" %}selected{% endif %}>{{ g.nom }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-primary w-100">
+        <i class="bi bi-search me-1"></i>Filtrer
+      </button>
+    </div>
+    <div class="col-12">
+      <div class="form-check form-check-inline mt-1">
+        <input class="form-check-input" type="checkbox" name="disponible" value="1" id="dispoCheck" {% if filters.disponible == "1" %}checked{% endif %}>
+        <label class="form-check-label small" for="dispoCheck">Disponible immédiatement</label>
+      </div>
+      {% if filters.q or filters.categorie or filters.gouvernorat or filters.disponible %}
+        <a href="{% url 'artisans:home' %}" class="small ms-3 text-decoration-none">Réinitialiser les filtres</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="fw-bold mb-0">Artisans disponibles ({{ artisans|length }})</h4>
+</div>
+
+<div class="row g-3">
+  {% for a in artisans %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100">
+        <div class="card-body d-flex flex-column">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            {% if a.photo_profil %}
+              <img src="{{ a.photo_profil.url }}" alt="{{ a.nom_commercial }}" class="rounded-circle border" width="58" height="58" style="object-fit: cover;">
+            {% else %}
+              <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center text-primary" style="width:58px;height:58px;">
+                <i class="bi bi-person-workspace fs-4"></i>
+              </div>
+            {% endif %}
+            <div>
+              <h5 class="card-title mb-0 fw-bold">
+                {{ a.nom_commercial }}
+                {% if a.est_verifie %}
+                  <span class="badge bg-success ms-1"><i class="bi bi-patch-check-fill"></i> Vérifié</span>
+                {% endif %}
+              </h5>
+              <div class="small text-muted">{{ a.categorie.nom }} • {{ a.gouvernorat.nom }}</div>
+            </div>
+          </div>
+
+          <p class="small text-secondary flex-grow-1">{{ a.description|truncatewords:22 }}</p>
+
+          <div class="d-flex justify-content-between align-items-center small mb-3 pt-2 border-top">
+            <span><i class="bi bi-star-fill text-warning me-1"></i><strong>{{ a.note_moyenne|floatformat:1|default:"-" }}</strong>/5</span>
+            <span><i class="bi bi-telephone me-1"></i>{{ a.telephone }}</span>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'artisans:detail' a.pk %}" class="btn btn-outline-primary btn-sm flex-grow-1">
+              <i class="bi bi-eye me-1"></i>Voir fiche
+            </a>
+            <a href="tel:{{ a.telephone }}" class="btn btn-outline-dark btn-sm" title="Appeler">
+              <i class="bi bi-telephone-fill"></i>
+            </a>
+            {% if a.whatsapp %}
+              <a href="https://wa.me/{{ a.whatsapp|cut:' '|cut:'+' }}?text=Bonjour%20{{ a.nom_commercial|urlencode }},%20j%27ai%20vu%20votre%20profil%20sur%20Artisans%20TN."
+                 target="_blank" rel="noopener" class="btn btn-success btn-sm">
+                <i class="bi bi-whatsapp me-1"></i>WhatsApp
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12">
+      <div class="alert alert-light border text-center py-4">
+        Aucun artisan trouvé pour ces critères.
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Ajouter une réalisation - Artisans TN{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h3 class="mb-3">Ajouter une photo de réalisation</h3>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button type="submit" class="btn btn-success">Publier la photo</button>
+          <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary">Retour</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

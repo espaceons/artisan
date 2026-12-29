@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Inscription - Artisans TN{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h3 class="mb-3">Créer un compte</h3>
+        <form method="post">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button type="submit" class="btn btn-success w-100">S'inscrire</button>
+        </form>
+        <hr>
+        <p class="mb-0 small">Déjà inscrit ? <a href="{% url 'accounts:login' %}">Se connecter</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

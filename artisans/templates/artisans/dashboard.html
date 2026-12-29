@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord — {{ artisan.nom_commercial }}{% endblock %}
+
+{% block content %}
+<!-- En-tête -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div class="d-flex align-items-center gap-3">
+    {% if artisan.photo_profil %}
+      <img src="{{ artisan.photo_profil.url }}" alt="{{ artisan.nom_commercial }}"
+           class="rounded-circle border shadow-sm" width="64" height="64" style="object-fit: cover;">
+    {% else %}
+      <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center text-primary"
+           style="width: 64px; height: 64px;">
+        <i class="bi bi-person-workspace fs-2"></i>
+      </div>
+    {% endif %}
+    <div>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <h2 class="fw-bold mb-0">{{ artisan.nom_commercial }}</h2>
+        {% if artisan.est_verifie %}
+          <span class="badge bg-success rounded-pill"><i class="bi bi-patch-check-fill me-1"></i>Vérifié</span>
+        {% endif %}
+        {% if artisan.disponible %}
+          <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill">Disponible</span>
+        {% else %}
+          <span class="badge bg-secondary-subtle text-secondary rounded-pill">Indisponible</span>
+        {% endif %}
+      </div>
+      <div class="text-muted small">
+        {{ artisan.categorie.nom }} • {{ artisan.gouvernorat.nom }}{% if artisan.delegation %}, {{ artisan.delegation.nom }}{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2">
+    <form method="post" action="{% url 'artisans:toggle_disponible' %}" class="d-inline">
+      {% csrf_token %}
+      <button type="submit" class="btn {% if artisan.disponible %}btn-outline-secondary{% else %}btn-success{% endif %} rounded-pill px-3">
+        <i class="bi bi-arrow-repeat me-1"></i>
+        {% if artisan.disponible %}Passer indisponible{% else %}Passer disponible{% endif %}
+      </button>
+    </form>
+    <a href="{% url 'artisans:register_artisan' %}" class="btn btn-warning rounded-pill px-3 fw-semibold">
+      <i class="bi bi-pencil-square me-1"></i>Modifier ma fiche
+    </a>
+    <a href="{% url 'artisans:detail' artisan.pk %}" class="btn btn-outline-primary rounded-pill px-3">
+      <i class="bi bi-eye me-1"></i>Voir ma fiche publique
+    </a>
+  </div>
+</div>
+
+<!-- Cartes statistiques -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="small text-muted mb-1">Note moyenne</div>
+        <div class="fs-3 fw-bold">
+          <i class="bi bi-star-fill text-warning me-1"></i>{{ avg_note|floatformat:1|default:"-" }}<span class="fs-6 text-muted fw-normal">/5</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="small text-muted mb-1">Total des avis</div>
+        <div class="fs-3 fw-bold text-primary">
+          <i class="bi bi-chat-square-quote me-1"></i>{{ total_avis }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="small text-muted mb-1">Réalisations publiées</div>
+        <div class="fs-3 fw-bold text-success">
+          <i class="bi bi-images me-1"></i>{{ nb_realisations }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="small text-muted mb-1">Expérience</div>
+        <div class="fs-3 fw-bold text-dark">
+          <i class="bi bi-clock-history me-1 text-secondary"></i>{{ artisan.annees_experience }} <span class="fs-6 text-muted fw-normal">an{{ artisan.annees_experience|pluralize }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Colonne gauche : Complétude, Localisation, Répartition des notes & Raccourcis -->
+  <div class="col-lg-5">
+    <!-- Complétude de la fiche -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="fw-bold"><i class="bi bi-check2-circle me-2 text-success"></i>Complétude de la fiche</span>
+          <span class="fw-bold text-primary">{{ completeness }}%</span>
+        </div>
+        <div class="progress" style="height: 10px;">
+          <div class="progress-bar bg-success" role="progressbar" style="width: {{ completeness }}%;"
+               aria-valuenow="{{ completeness }}" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+        {% if completeness < 100 %}
+          <p class="small text-muted mt-2 mb-0">
+            Ajoutez une photo de profil, une description détaillée ou des réalisations pour améliorer votre visibilité.
+          </p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Localisation de l'atelier -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h5 class="fw-bold mb-0"><i class="bi bi-geo-alt-fill me-2 text-danger"></i>Localisation de l'atelier</h5>
+          <a href="{% url 'artisans:register_artisan' %}" class="small text-decoration-none">Modifier</a>
+        </div>
+        <p class="mb-2 fw-semibold">
+          {{ artisan.gouvernorat.nom }}{% if artisan.delegation %} — {{ artisan.delegation.nom }}{% endif %}
+        </p>
+        {% if artisan.adresse_atelier %}
+          <p class="small text-muted mb-2">{{ artisan.adresse_atelier }}</p>
+        {% endif %}
+        <a href="https://www.google.com/maps/search/?api=1&query={{ maps_query|urlencode }}"
+           target="_blank" rel="noopener" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+          <i class="bi bi-map me-1"></i>Ouvrir dans Google Maps
+        </a>
+      </div>
+    </div>
+
+    <!-- Répartition des notes -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-bar-chart-fill me-2 text-warning"></i>Répartition des notes</h5>
+        {% for item in rating_breakdown %}
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <a href="?note={{ item.star }}" class="small fw-semibold text-decoration-none text-dark" style="width: 52px;">
+              {{ item.star }} <i class="bi bi-star-fill text-warning"></i>
+            </a>
+            <div class="progress flex-grow-1" style="height: 10px;">
+              <div class="progress-bar bg-warning" role="progressbar" style="width: {{ item.percent }}%;"
+                   aria-valuenow="{{ item.percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+            <span class="small text-muted text-end" style="width: 36px;">{{ item.count }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Raccourcis rapides -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-lightning-charge-fill me-2 text-primary"></i>Raccourcis rapides</h5>
+        <div class="d-grid gap-2">
+          <a href="{% url 'artisans:mes_realisations' %}" class="btn btn-outline-success rounded-pill text-start px-3">
+            <i class="bi bi-camera-fill me-2"></i>Ajouter ou gérer mes réalisations
+          </a>
+          <a href="{% url 'artisans:register_artisan' %}" class="btn btn-outline-warning text-dark rounded-pill text-start px-3">
+            <i class="bi bi-pencil-square me-2"></i>Mettre à jour mes coordonnées / disponibilité
+          </a>
+          <a href="{% url 'artisans:detail' artisan.pk %}" class="btn btn-outline-primary rounded-pill text-start px-3">
+            <i class="bi bi-box-arrow-up-right me-2"></i>Aperçu de ma fiche client
+          </a>
+          <button type="button" id="copyProfileBtn"
+                  data-url="{{ request.scheme }}://{{ request.get_host }}{% url 'artisans:detail' artisan.pk %}"
+                  class="btn btn-outline-dark rounded-pill text-start px-3">
+            <i class="bi bi-link-45deg me-2"></i>Copier le lien de ma fiche publique
+          </button>
+          <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary rounded-pill text-start px-3">
+            <i class="bi bi-person-gear me-2"></i>Paramètres de mon compte
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Colonne droite : Derniers avis clients -->
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h5 class="fw-bold mb-0"><i class="bi bi-chat-dots-fill me-2 text-primary"></i>Derniers avis clients</h5>
+          <div class="d-flex flex-wrap gap-1">
+            <a href="{% url 'artisans:dashboard' %}"
+               class="btn btn-sm rounded-pill {% if not selected_note %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+              Tous
+            </a>
+            {% for star in "54321" %}
+              <a href="?note={{ star }}"
+                 class="btn btn-sm rounded-pill {% if selected_note == star %}btn-warning text-dark{% else %}btn-outline-secondary{% endif %}">
+                {{ star }} <i class="bi bi-star-fill"></i>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+
+        {% for rev in recent_reviews %}
+          <div class="p-3 mb-3 rounded-3 bg-light border">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+              <div class="fw-semibold">
+                <i class="bi bi-person-circle text-secondary me-1"></i>{{ rev.nom_affiche }}
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-warning text-dark rounded-pill">
+                  <i class="bi bi-star-fill me-1"></i>{{ rev.note }}/5
+                </span>
+                <small class="text-muted">{{ rev.created_at|date:"d/m/Y" }}</small>
+                <form method="post" action="{% url 'reviews:delete_review' rev.pk %}" class="d-inline"
+                      onsubmit="return confirm('Supprimer cet avis client ?');">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill py-0 px-2" title="Supprimer">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </div>
+            <p class="mb-0 text-secondary small">{{ rev.commentaire }}</p>
+          </div>
+        {% empty %}
+          <div class="text-center text-muted py-5 bg-light rounded-3 border">
+            <i class="bi bi-chat-square-text fs-2 d-block mb-1 opacity-50"></i>
+            {% if selected_note %}
+              Aucun avis avec la note {{ selected_note }}/5 pour le moment.
+            {% else %}
+              Vous n'avez encore reçu aucun avis client.
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const btn = document.getElementById("copyProfileBtn");
+    if (!btn) return;
+    btn.addEventListener("click", async () => {
+      const url = btn.dataset.url;
+      try {
+        await navigator.clipboard.writeText(url);
+        const original = btn.innerHTML;
+        btn.innerHTML = '<i class="bi bi-check2 me-2 text-success"></i>Lien copié !';
+        setTimeout(() => { btn.innerHTML = original; }, 2000);
+      } catch (e) {
+        prompt("Copiez ce lien :", url);
+      }
+    });
+  })();
+</script>
+{% endblock %}
